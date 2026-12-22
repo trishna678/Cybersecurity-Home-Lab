@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="Cybersecurity-Home-Lab"
+mkdir -p "$ROOT"/{docs,test-plans,risk-assessment,results,screenshots/illustrative-mockups}
+
+cat <<'EOF' > "$ROOT/README.md"
+# Cybersecurity Home Lab
+
+- **Project area:** Web application security and monitoring
+- **Proposed tools:** Ubuntu, DVWA, Wazuh, and Windows/WSL tooling
+- **Documentation work date:** 24 October 2026
+- **Current status:** Planning and documentation completed; practical execution pending
+
+## Overview
+This repository holds the design notes, asset inventory template, risk register, controlled security test plans, and reporting templates for an isolated web application security home lab using Damn Vulnerable Web Application (DVWA) and Wazuh.
+
+Virtual machine deployment, DVWA access verification, Wazuh log inspection, and execution of the four planned tests have **not** been completed or verified. No practical findings or alert detections are claimed.
+
+## Repository Structure
+- `docs/` — Project overview, proposed architecture, week-by-week roadmap, submission status, and editable internship report (`.docx`)
+- `test-plans/` — Controlled test plans (`T01`–`T04`) for brute-force login, SQL injection, cross-site scripting (XSS), and command injection
+- `risk-assessment/` — Asset inventory (`asset-inventory.csv`) and preliminary risk register (`risk-register.csv`)
+- `results/` — Template for recording verified practical observations and telemetry separately from planning
+- `screenshots/illustrative-mockups/` — Notes and AI-generated UI mockups clearly labeled as non-evidence
+
+## Safety & Scope
+All planned testing targets an authorised, lab-only DVWA instance on an isolated network with no public port forwarding and no external targets.
+EOF
+
+cat <<'EOF' > "$ROOT/LICENSE"
+MIT License
+
+Copyright (c) 2026 Cybersecurity Home Lab Author
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+EOF
+
+cat <<'EOF' > "$ROOT/.gitignore"
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Office temporary lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# Virtual machine images, snapshots, and raw captures
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.ova
+*.ovf
+*.iso
+*.pcap
+*.pcapng
+
+# Secrets, keys, and unredacted lab logs
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+raw-logs/
+EOF
+
+cat <<'EOF' > "$ROOT/docs/project-overview.md"
+# Project Overview
+
+- **Project area:** Web application security and monitoring
+- **Proposed tools:** Ubuntu, DVWA, Wazuh, and Windows/WSL tooling
+- **Documentation work date:** 24 October 2026
+- **Report status:** Planning and documentation completed; practical execution pending
+
+## Executive Summary
+This project is planned as a small, isolated cybersecurity home lab for learning how common web application weaknesses can be assessed and how security events can be reviewed. Damn Vulnerable Web Application (DVWA) serves as the deliberately vulnerable practice target, and Wazuh serves as the monitoring platform inside a lab-only network.
+
+## Project Objectives
+1. Plan an isolated environment for web application security learning.
+2. Identify the main assets and services involved in the proposed lab.
+3. Prepare safe, controlled test plans for four common web security categories.
+4. Define how logs and monitoring events should be reviewed using Wazuh.
+5. Record practical outcomes only when supported by direct observations or evidence.
+
+## Baseline Defensive Recommendations
+- Keep the vulnerable application inside an isolated lab network.
+- Use dedicated lab accounts and avoid real or reused passwords.
+- Apply rate limiting and account-protection controls to authentication workflows.
+- Use parameterised queries and server-side validation for database input.
+- Apply context-aware output encoding and an appropriate Content Security Policy.
+- Avoid passing untrusted input to operating-system commands; prefer safe APIs and least privilege.
+- Confirm that the relevant logs are collected before relying on monitoring alerts.
+- Preserve screenshots and logs with timestamps, while removing sensitive information before sharing.
+EOF
+
+cat <<'EOF' > "$ROOT/docs/proposed-architecture.md"
+# Proposed Lab Architecture
+
+> Status: Planned design only. Not yet implemented or verified.
+
+## Components
+- **Host (`A-01`):** Windows laptop with WSL-based tools and project files.
+- **Guest VM (`A-02`):** Isolated Ubuntu virtual machine hosting lab components.
+- **Target (`A-03`):** Damn Vulnerable Web Application (DVWA), reachable only from the authorised lab environment.
+- **Monitoring (`A-04`):** Wazuh manager and dashboard collecting and displaying relevant VM security telemetry.
+
+## Intended Traffic & Telemetry Flow
+1. Host-side testing tools send controlled requests to the isolated Ubuntu VM running DVWA.
+2. Available VM telemetry is forwarded to the Wazuh manager and dashboard.
+3. No public port forwarding or external internet exposure is permitted for DVWA.
+
+## Details to Confirm During Setup
+- Hypervisor choice and version
+- Allocated VM CPU, memory, and storage
+- Deployment method and OS/application versions
+- Isolated network subnet and firewall boundary
+- Active log sources and Wazuh rule coverage
+
+## Detection and Investigation Method
+1. Define the exact test time window (with time zone).
+2. Search available telemetry in Wazuh for that window.
+3. Compare host, agent, source, timestamp, and event description.
+4. Validate any suspected alert against the original source log before calling it a confirmed detection.
+5. Build a timeline and recommend improvements; if no relevant telemetry exists, record `no relevant telemetry available`.
+EOF
+
+cat <<'EOF' > "$ROOT/docs/roadmap.md"
+# Week-by-Week Project Record and Next Steps
+
+## Week 1 — Build, verify and assess
+- Reviewed proposed lab architecture and isolation requirements.
+- Prepared asset inventory template covering Windows laptop/WSL, Ubuntu VM, DVWA, and Wazuh.
+- Pending: record actual OS, VM resources, IP configuration, running services, and network boundary after setup.
+
+## Week 2 — Controlled security test planning
+- Documented four controlled test plans (`T-01` through `T-04`) using lab-only accounts and non-destructive inputs.
+- Pending: execute tests against an authorised DVWA instance and record observed behaviour.
+
+## Week 3 — Detection and investigation planning
+- Documented the investigation workflow (time window, telemetry search, source-log validation, relevance check, timeline, improvements).
+- Pending: inspect real Wazuh events and alerts once connected.
+
+## Week 4 — Reporting and recommendations
+- Organised report sections, preliminary risk considerations, appendices, and baseline defensive recommendations.
+- Pending: update practical sections only after collecting genuine screenshots, logs, and event IDs.
+EOF
+
+cat <<'EOF' > "$ROOT/docs/submission-status.md"
+# Submission Status & Evidence Checklist
+
+**Documentation work date:** 24 October 2026
+
+| Item | Status for this submission | Notes |
+| --- | --- | --- |
+| Architecture review and documentation | Completed | Architecture and isolation requirements reviewed. |
+| Asset inventory template | Completed | Actual VM details and versions remain to be entered after setup. |
+| Four security test plans | Completed | Plans documented for brute force, SQL injection, XSS, and command injection. |
+| Report and appendices organisation | Completed | Report structure and supporting documentation prepared. |
+| VM deployment and configuration | Not completed / not verified | No deployment evidence available. |
+| DVWA deployment and access test | Not completed / not verified | No application access evidence available. |
+| Wazuh setup and telemetry review | Not completed / not verified | No actual events or alerts examined. |
+| Four practical security tests | Not run | No test results are claimed. |
+| Real test screenshots and alert evidence | Not available | Appendix D contains AI-generated illustrations only. |
+EOF
+
+cat <<'EOF' > "$ROOT/test-plans/T01-brute-force-login.md"
+# T-01: Brute-Force Login
+
+- **Status:** Planned — not run
+- **Target:** Authorised DVWA login module only
+- **Purpose:** Assess visibility of repeated failed logins and account protections.
+- **Guardrails:** DVWA login only; dedicated lab account; low-volume attempts; no real or reused passwords.
+
+## Record Fields (complete only after execution)
+- **Date and time (with time zone):** Pending
+- **Target and authorisation confirmation:** Pending
+- **Preconditions (account, app state, config):** Pending
+- **Action performed:** Pending
+- **Expected behaviour:** Pending
+- **Actual application observation:** Pending
+- **Wazuh telemetry / event ID (keep separate from app result):** Pending
+- **Evidence filenames (redacted):** Pending
+- **Cleanup:** Pending
+EOF
+
+cat <<'EOF' > "$ROOT/test-plans/T02-sql-injection.md"
+# T-02: SQL Injection
+
+- **Status:** Planned — not run
+- **Target:** Authorised DVWA SQL injection module only
+- **Purpose:** Assess how input handling affects database-backed responses.
