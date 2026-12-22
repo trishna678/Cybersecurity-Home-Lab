@@ -1,0 +1,34 @@
+set -euo pipefail
+
+if [ ! -d "Cybersecurity-Home-Lab/.git" ]; then
+  git clone https://github.com
+fi
+cd Cybersecurity-Home-Lab
+
+# Remove stray backtick line in docs/progress-log.md if it exists
+if [ -f "docs/progress-log.md" ]; then
+  sed -i '/^```$/d' docs/progress-log.md
+fi
+
+# Rewrite results/test-record-template.md cleanly
+mkdir -p results
+cat > results/test-record-template.md <<'END_TEMPLATE'
+# Test Record Template (Appendix A)
+
+| Field | What to record |
+| --- | --- |
+| Test ID and name | `T-01` / `T-02` / `T-03` / `T-04` and the corresponding test name. |
+| Date and time | Actual date, start/end time, and time zone (e.g., IST / UTC+05:30). |
+| Target and authorisation | Confirm the lab host, application module, and permission to test. |
+| Preconditions | Account used, application state, and relevant configuration. |
+| Action performed | Exact controlled action performed during the test. |
+| Expected behaviour | What the application or security control should do. |
+| Actual observation | What was actually seen; do not infer beyond the evidence. |
+| Evidence | Redacted screenshot names, relevant log lines, and event IDs if available. |
+| Cleanup | How the test data or application state was restored. |
+END_TEMPLATE
+
+git status -s
+git add -A
+git diff --cached --quiet || git commit -m "Fix repo URL and markdown formatting"
+git push origin main
